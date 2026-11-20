@@ -1,0 +1,8 @@
+node_modules
+patisserie-frontend
+images-originales
+db
+.env
+.git
+docker-compose.yml
+Dockerfilec
