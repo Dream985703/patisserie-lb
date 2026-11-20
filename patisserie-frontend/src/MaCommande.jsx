@@ -18,7 +18,7 @@ function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, all
         setEnvoiEnCours(true);
         setMessage('');
 
-        fetch('http://127.0.0.1:3001/api/reservations', {
+        fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:3001'}/api/reservations`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

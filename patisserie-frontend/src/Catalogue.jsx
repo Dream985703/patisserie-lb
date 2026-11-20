@@ -7,7 +7,7 @@ function Catalogue({ categorie, titre, ajouterAuPanier }) {
     useEffect(() => {
         let annule = false;
 
-        fetch('http://127.0.0.1:3001/api/produits')
+        fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:3001'}/api/produits`)
         .then((response) => response.json())
         .then((data) => {
             const filtres = data.filter((p) => p.categorie === categorie);
