@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-COPY index.js db.js ./
+COPY index.js db.js mongo.js ./
 COPY routes ./routes
 
 EXPOSE 3001
