@@ -9,6 +9,7 @@ services:
       - db_data:/var/lib/mysql
       - ./db/creation_tables.sql:/docker-entrypoint-initdb.d/01-creation_tables.sql:ro
       - ./db/donnees_demo.sql:/docker-entrypoint-initdb.d/02-donnees_demo.sql:ro
+      - ./db/migration_admin_contact.sql:/docker-entrypoint-initdb.d/03-migration_admin_contact.sql:ro
     ports:
       - "3307:3306"
     healthcheck:
@@ -31,6 +32,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: patisserie_db
       MONGO_URI: mongodb://mongo:27017
+      JWT_SECRET: ${JWT_SECRET:-}
     ports:
       - "3001:3001"
     depends_on:
