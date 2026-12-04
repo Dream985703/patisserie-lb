@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
+import { API_URL } from './validation';
 
-function Catalogue({ categorie, titre, ajouterAuPanier }) {
+function Catalogue({ categorie, titre, panier, ajouterAuPanier, changerQuantite }) {
     const [produits, setProduits] = useState([]);
     const [chargement, setChargement] = useState(true);
+
+    const quantiteDansPanier = (produitId) => {
+        const ligne = panier.find((l) => l.produit.id === produitId);
+        return ligne ? ligne.quantite : 0;
+    };
 
     useEffect(() => {
         let annule = false;
 
-        fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:3001'}/api/produits`)
+        fetch(`${API_URL}/api/produits`)
         .then((response) => response.json())
         .then((data) => {
             const filtres = data.filter((p) => p.categorie === categorie);
@@ -46,9 +52,19 @@ function Catalogue({ categorie, titre, ajouterAuPanier }) {
                         <img src={produit.image_url} alt={produit.nom} className="image-produit" />
                         <p className="nom-produit">{produit.nom}</p>
                         <p className="prix-produit">{produit.prix} €</p>
-                        <button className="btn-action" onClick={() => ajouterAuPanier(produit)}>
-                            Ajouter
-                        </button>
+                        <div className="quantite-commande quantite-catalogue">
+                            <button
+                                onClick={() => changerQuantite(produit.id, -1)}
+                                disabled={quantiteDansPanier(produit.id) === 0}
+                                aria-label={`Retirer un ${produit.nom}`}
+                            >
+                                −
+                            </button>
+                            <span>{quantiteDansPanier(produit.id)}</span>
+                            <button onClick={() => ajouterAuPanier(produit)} aria-label={`Ajouter un ${produit.nom}`}>
+                                +
+                            </button>
+                        </div>
                     </article>
                 ))}
             </div>

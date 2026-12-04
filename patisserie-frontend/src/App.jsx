@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import Catalogue from './Catalogue';
 import MaCommande from './MaCommande';
+import Contact from './Contact';
+import Admin from './Admin';
 import './App.css';
+
+// L'administration s'ouvre avec l'adresse du site suivie de #admin
+const estPageAdmin = () => window.location.hash === '#admin';
 
 function App() {
     const [vueActive, setVueActive] = useState('patisseries');
+    const [modeAdmin, setModeAdmin] = useState(estPageAdmin());
 
     const [panier, setPanier] = useState([]);
+
+    useEffect(() => {
+        const surChangement = () => setModeAdmin(estPageAdmin());
+        window.addEventListener('hashchange', surChangement);
+        return () => window.removeEventListener('hashchange', surChangement);
+    }, []);
 
     const ajouterAuPanier = (produit) => {
         const dejaDedans = panier.find((ligne) => ligne.produit.id === produit.id);
@@ -43,6 +55,10 @@ function App() {
 
     const nombreArticles = panier.reduce((total, ligne) => total + ligne.quantite, 0);
 
+    if (modeAdmin) {
+        return <Admin />;
+    }
+
     return (
         <div className="app-layout">
             <Sidebar
@@ -55,14 +71,18 @@ function App() {
                     <Catalogue
                         categorie="patisserie"
                         titre="NOS PÂTISSERIES"
+                        panier={panier}
                         ajouterAuPanier={ajouterAuPanier}
+                        changerQuantite={changerQuantite}
                     />
                 )}
                 {vueActive === 'boisson' && (
                     <Catalogue
                         categorie="boisson"
                         titre="NOS BOISSONS"
+                        panier={panier}
                         ajouterAuPanier={ajouterAuPanier}
+                        changerQuantite={changerQuantite}
                     />
                 )}
                 {vueActive === 'commande' && (
@@ -74,12 +94,7 @@ function App() {
                         allerAuCatalogue={() => setVueActive('patisseries')}
                     />
                 )}
-                {vueActive === 'contact' && (
-                    <div>
-                        <h1>Contact</h1>
-                        <p>Retrouvez-nous sur nos réseaux sociaux pour toute question.</p>
-                    </div>
-                )}
+                {vueActive === 'contact' && <Contact />}
             </main>
         </div>
     );

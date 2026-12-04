@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_URL, emailValide, telephoneValide, dateDansLeFutur, maintenantPourInput } from './validation';
 
 function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, allerAuCatalogue }) {
     const [nomClient, setNomClient] = useState('');
@@ -13,12 +14,31 @@ function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, all
         0
     );
 
+    const verifierFormulaire = () => {
+        const erreurs = [];
+        if (panier.length === 0) erreurs.push('Votre panier est vide.');
+        if (nomClient.trim() === '') erreurs.push('Le nom est obligatoire.');
+        if (!emailValide(emailClient)) erreurs.push("L'adresse email n'est pas valide.");
+        if (!telephoneValide(telephoneClient)) {
+            erreurs.push('Le numéro de téléphone n\'est pas valide (ex : 06 12 34 56 78).');
+        }
+        if (!dateDansLeFutur(dateReservation)) erreurs.push('La date de retrait doit être dans le futur.');
+        return erreurs;
+    };
+
     const handleValider = (event) => {
         event.preventDefault();
-        setEnvoiEnCours(true);
         setMessage('');
 
-        fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:3001'}/api/reservations`, {
+        const erreurs = verifierFormulaire();
+        if (erreurs.length > 0) {
+            setMessage(erreurs.join(' '));
+            return;
+        }
+
+        setEnvoiEnCours(true);
+
+        fetch(`${API_URL}/api/reservations`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -47,7 +67,7 @@ function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, all
             })
             .catch((error) => {
                 console.error('Erreur lors de la réservation :', error);
-                setMessage("Une erreur est survenue, réessaie.");
+                setMessage(error.message || 'Une erreur est survenue, réessaie.');
             })
             .finally(() => setEnvoiEnCours(false));
     };
@@ -105,7 +125,7 @@ function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, all
 
             <p className="total-commande">Total : {total.toFixed(2)} €</p>
 
-            <form className="form-validation" onSubmit={handleValider}>
+            <form className="form-validation" onSubmit={handleValider} noValidate>
                 <h2>Vos coordonnées</h2>
                 <div>
                     <label htmlFor="nom">Nom : </label>
@@ -117,13 +137,21 @@ function MaCommande({ panier, changerQuantite, retirerDuPanier, viderPanier, all
                 </div>
                 <div>
                     <label htmlFor="telephone">Téléphone : </label>
-                    <input id="telephone" type="tel" value={telephoneClient} onChange={(e) => setTelephoneClient(e.target.value)} />
+                    <input
+                        id="telephone"
+                        type="tel"
+                        placeholder="06 12 34 56 78"
+                        value={telephoneClient}
+                        onChange={(e) => setTelephoneClient(e.target.value)}
+                        required
+                    />
                 </div>
                 <div>
                     <label htmlFor="date-retrait">Date de retrait : </label>
                     <input
                         id="date-retrait"
                         type="datetime-local"
+                        min={maintenantPourInput()}
                         value={dateReservation}
                         onChange={(e) => setDateReservation(e.target.value)}
                         required

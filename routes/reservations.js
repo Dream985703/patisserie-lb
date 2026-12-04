@@ -2,9 +2,9 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const { getJournal } = require('../mongo');
+const { emailValide, telephoneValide, dateDansLeFutur } = require('../validation');
+const { limiteFormulaires } = require('../securite');
 
-// Enregistre un résumé de la commande dans MongoDB (journal).
-// Si MongoDB ne répond pas, la réservation reste valide.
 function enregistrerDansLeJournal(reservationId, dateRetrait, produits) {
     const ids = produits.map((p) => p.produit_id);
     db.query('SELECT id, nom, prix FROM produits WHERE id IN (?)', [ids], async (err, lignes) => {
@@ -34,11 +34,20 @@ function enregistrerDansLeJournal(reservationId, dateRetrait, produits) {
     });
 }
 
-router.post('/', (req, res) => {
-    const { nom_client, email_client, telephone_client, date_reservation, produits } = req.body;
+router.post('/', limiteFormulaires, (req, res) => {
+    const { nom_client, email_client, telephone_client, date_reservation, produits } = req.body || {};
 
-    if (!nom_client || !email_client || !date_reservation) {
-        return res.status(400).json({ error: 'Nom, email et date de retrait sont obligatoires.' });
+    if (typeof nom_client !== 'string' || nom_client.trim() === '' || nom_client.length > 100) {
+        return res.status(400).json({ error: 'Le nom est obligatoire (100 caractères max).' });
+    }
+    if (!emailValide(email_client)) {
+        return res.status(400).json({ error: "L'adresse email n'est pas valide." });
+    }
+    if (!telephoneValide(telephone_client)) {
+        return res.status(400).json({ error: "Le numéro de téléphone n'est pas valide." });
+    }
+    if (!dateDansLeFutur(date_reservation)) {
+        return res.status(400).json({ error: 'La date de retrait doit être dans le futur.' });
     }
     if (!Array.isArray(produits) || produits.length === 0) {
         return res.status(400).json({ error: 'La commande doit contenir au moins un produit.' });
@@ -52,7 +61,7 @@ router.post('/', (req, res) => {
 
     const sqlReservation = `INSERT INTO reservations (nom_client, email_client, telephone_client, date_reservation) VALUES (?, ?, ?, ?)`;
 
-    db.query(sqlReservation, [nom_client, email_client, telephone_client, date_reservation], (err, result) => {
+    db.query(sqlReservation, [nom_client.trim(), email_client.trim(), telephone_client.trim(), date_reservation], (err, result) => {
         if (err) {
             console.error(err);
             return res.status(500).json({ error: 'Erreur serveur' });

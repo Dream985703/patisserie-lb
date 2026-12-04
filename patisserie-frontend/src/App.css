@@ -178,6 +178,16 @@
     background-color: #4d004d;
 }
 
+.quantite-commande button:disabled {
+    background-color: #c9b3c9;
+    cursor: default;
+}
+
+.quantite-catalogue {
+    justify-content: center;
+    margin-top: 8px;
+}
+
 .quantite-commande span {
     min-width: 20px;
     text-align: center;
@@ -279,4 +289,150 @@
     .grille-produits {
         grid-template-columns: repeat(4, 1fr);
     }
+}
+
+/* ---------- Formulaires : zones de texte et listes ---------- */
+
+.form-validation textarea,
+.form-validation select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+/* ---------- Administration ---------- */
+
+.admin-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 16px;
+    color: #4a3f3c;
+}
+
+.admin-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-entete .titre-section {
+    margin: 0;
+}
+
+.admin-onglets {
+    display: flex;
+    gap: 12px;
+    margin: 30px 0;
+}
+
+.admin-onglets .nav-btn {
+    width: auto;
+    padding: 6px 20px;
+    font-size: 1rem;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-secondaire {
+    background: none;
+    border: 1px solid #a8677a;
+    color: #a8677a;
+    border-radius: 10px;
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.btn-secondaire:hover {
+    background-color: #f2d9e0;
+}
+
+.lien-admin {
+    color: #a8677a;
+}
+
+.admin-table-scroll {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.admin-table th,
+.admin-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.admin-table th {
+    color: #a8677a;
+    font-weight: 500;
+}
+
+.admin-liste {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.admin-miniature {
+    width: 50px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.admin-indisponible {
+    opacity: 0.5;
+}
+
+.admin-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-carte {
+    background-color: white;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+
+.admin-carte p {
+    margin: 0 0 6px;
+}
+
+.admin-texte {
+    white-space: pre-wrap;
+}
+
+.admin-case {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-case input {
+    width: auto !important;
+}
+
+.admin-form-produit .admin-actions {
+    justify-content: center;
 }
