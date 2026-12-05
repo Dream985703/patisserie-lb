@@ -55,6 +55,18 @@
     margin-top: auto;
 }
 
+.lien-espace-admin {
+    align-self: center;
+    margin-top: -15px;
+    color: #8a4f5f;
+    font-size: 0.9rem;
+    text-decoration: underline;
+}
+
+.lien-espace-admin:hover {
+    color: #660066;
+}
+
 .contenu-principal {
     flex: 1;
     padding: 40px 25px;

@@ -26,6 +26,7 @@ function Sidebar({ vueActive, setVueActive, nombreArticles }) {
             >
                 Contact
             </button>
+            <a href="#admin" className="lien-espace-admin">Espace admin</a>
         </aside>
     );
 }
