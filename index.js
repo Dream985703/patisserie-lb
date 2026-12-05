@@ -9,7 +9,6 @@ const reservationsRoutes = require('./routes/reservations');
 const contactsRoutes = require('./routes/contacts');
 const adminRoutes = require('./routes/admin');
 
-// Crée les tables ajoutées après coup si la base existe déjà.
 const TABLES = [
     `CREATE TABLE IF NOT EXISTS admins (
         id INT NOT NULL AUTO_INCREMENT,

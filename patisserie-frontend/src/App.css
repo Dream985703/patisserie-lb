@@ -303,7 +303,6 @@
     }
 }
 
-/* ---------- Formulaires : zones de texte et listes ---------- */
 
 .form-validation textarea,
 .form-validation select {
@@ -315,7 +314,6 @@
     font-size: 1rem;
 }
 
-/* ---------- Administration ---------- */
 
 .admin-page {
     max-width: 1100px;

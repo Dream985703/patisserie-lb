@@ -6,7 +6,6 @@ import Contact from './Contact';
 import Admin from './Admin';
 import './App.css';
 
-// L'administration s'ouvre avec l'adresse du site suivie de #admin
 const estPageAdmin = () => window.location.hash === '#admin';
 
 function App() {

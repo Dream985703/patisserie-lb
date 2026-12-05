@@ -4,9 +4,6 @@ const router = express.Router();
 const db = require('../db').promise();
 const { creerJeton, exigerAdmin, limiteConnexion } = require('../securite');
 
-// Hash bidon : quand l'identifiant n'existe pas, on compare quand même
-// le mot de passe à quelque chose. Sinon la réponse serait plus rapide
-// et un attaquant pourrait deviner quels identifiants existent.
 const HASH_BIDON = bcrypt.hashSync('mot-de-passe-bidon', 12);
 
 const CATEGORIES = ['patisserie', 'boisson'];
@@ -17,7 +14,6 @@ function erreurServeur(res, err) {
     res.status(500).json({ error: 'Erreur serveur' });
 }
 
-// ---------- Connexion ----------
 
 router.post('/connexion', limiteConnexion, async (req, res) => {
     const { identifiant, mot_de_passe } = req.body || {};
@@ -29,7 +25,6 @@ router.post('/connexion', limiteConnexion, async (req, res) => {
         const admin = lignes[0];
         const ok = await bcrypt.compare(mot_de_passe, admin ? admin.mot_de_passe_hash : HASH_BIDON);
         if (!admin || !ok) {
-            // Même message dans les deux cas : on ne dit pas si c'est l'identifiant ou le mot de passe.
             return res.status(401).json({ error: 'Identifiant ou mot de passe incorrect.' });
         }
         res.json({ jeton: creerJeton(admin), identifiant: admin.identifiant });
@@ -38,10 +33,8 @@ router.post('/connexion', limiteConnexion, async (req, res) => {
     }
 });
 
-// Toutes les routes ci-dessous exigent d'être connecté.
 router.use(exigerAdmin);
 
-// ---------- Commandes ----------
 
 router.get('/commandes', async (req, res) => {
     try {
@@ -75,7 +68,6 @@ router.patch('/commandes/:id', async (req, res) => {
     }
 });
 
-// ---------- Messages du formulaire de contact ----------
 
 router.get('/contacts', async (req, res) => {
     try {
@@ -96,7 +88,6 @@ router.delete('/contacts/:id', async (req, res) => {
     }
 });
 
-// ---------- Produits ----------
 
 function lireProduit(body) {
     const { nom, description, prix, image_url, categorie, disponible } = body || {};
@@ -165,8 +156,6 @@ router.put('/produits/:id', async (req, res) => {
 
 router.delete('/produits/:id', async (req, res) => {
     try {
-        // La table reservation_produits est en ON DELETE CASCADE : supprimer un produit
-        // déjà commandé effacerait des lignes de commandes. On le refuse.
         const [[{ nb }]] = await db.query('SELECT COUNT(*) AS nb FROM reservation_produits WHERE produit_id = ?', [req.params.id]);
         if (nb > 0) {
             return res.status(409).json({

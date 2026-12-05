@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { API_URL } from './validation';
 
-// Le jeton est gardé dans sessionStorage : il disparaît à la fermeture de l'onglet.
 const lireJeton = () => {
     try { return sessionStorage.getItem('jeton_admin') || ''; } catch { return ''; }
 };
@@ -9,7 +8,7 @@ const ecrireJeton = (jeton) => {
     try {
         if (jeton) sessionStorage.setItem('jeton_admin', jeton);
         else sessionStorage.removeItem('jeton_admin');
-    } catch { /* stockage indisponible */ }
+    } catch { return; }
 };
 
 const LIBELLES_STATUT = { en_attente: 'En attente', confirmee: 'Confirmée', annulee: 'Annulée' };
@@ -248,7 +247,6 @@ function Admin() {
 
     const deconnecter = useCallback(() => { ecrireJeton(''); setJeton(''); }, []);
 
-    // Appelle l'API admin avec le jeton. Déconnecte si le jeton est expiré.
     const appeler = useCallback(async (chemin, { method = 'GET', body } = {}) => {
         setErreur('');
         const r = await fetch(`${API_URL}/api/admin${chemin}`, {

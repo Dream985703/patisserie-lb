@@ -4,7 +4,6 @@ const db = require('../db');
 const { emailValide } = require('../validation');
 const { limiteFormulaires } = require('../securite');
 
-// Formulaire de contact public.
 router.post('/', limiteFormulaires, (req, res) => {
     const { nom, email, message } = req.body || {};
 

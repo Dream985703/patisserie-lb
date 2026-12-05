@@ -1,4 +1,3 @@
-// Mêmes règles que dans l'API (validation.js à la racine du projet).
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:3001';
 
@@ -14,7 +13,6 @@ export const dateDansLeFutur = (date) => {
     return date !== '' && !Number.isNaN(d.getTime()) && d.getTime() > Date.now();
 };
 
-// Valeur "min" pour un <input type="datetime-local"> : maintenant, à l'heure locale.
 export const maintenantPourInput = () => {
     const d = new Date();
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());

@@ -1,6 +1,3 @@
-// Crée (ou met à jour) un compte administrateur.
-// Utilisation : node scripts/creer-admin.js <identifiant> <mot_de_passe>
-// Avec Docker  : docker compose exec api node scripts/creer-admin.js <identifiant> <mot_de_passe>
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const db = require('../db').promise();
@@ -24,8 +21,6 @@ async function main() {
         PRIMARY KEY (id)
     )`);
 
-    // bcrypt ajoute un "sel" aléatoire et est volontairement lent (coût 12),
-    // ce qui rend les mots de passe très longs à retrouver même si la base fuit.
     const hash = await bcrypt.hash(motDePasse, 12);
     await db.query(
         'INSERT INTO admins (identifiant, mot_de_passe_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE mot_de_passe_hash = VALUES(mot_de_passe_hash)',
